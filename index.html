@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 2.2em;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .input-error {
+            border-color: #e74c3c;
+            background-color: #fff5f5;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #28a745;
+            display: none;
+        }
+
+        .user-data-display {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+
+        .user-data-display h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .data-item {
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: #666;
+            display: inline-block;
+            width: 150px;
+        }
+
+        .data-value {
+            color: #333;
+        }
+
+        .reset-btn {
+            background: #6c757d;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>User Registration</h1>
+        
+        <div class="success-message" id="successMessage">
+            ✅ Registration successful! Your data has been processed.
+        </div>
+
+        <div id="registrationForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="firstName">First Name *</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                    <div class="error" id="firstNameError">Please enter your first name</div>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name *</label>
+                    <input type="text" id="lastName" name="lastName" required>
+                    <div class="error" id="lastNameError">Please enter your last name</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required>
+                <div class="error" id="emailError">Please enter a valid email address</div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="(123) 456-7890">
+                    <div class="error" id="phoneError">Please enter a valid phone number</div>
+                </div>
+                <div class="form-group">
+                    <label for="birthDate">Date of Birth</label>
+                    <input type="date" id="birthDate" name="birthDate">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender">
+                        <option value="">Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                        <option value="prefer-not-to-say">Prefer not to say</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="country">Country *</label>
+                    <select id="country" name="country" required>
+                        <option value="">Select Country</option>
+                        <option value="us">United States</option>
+                        <option value="ca">Canada</option>
+                        <option value="uk">United Kingdom</option>
+                        <option value="au">Australia</option>
+                        <option value="de">Germany</option>
+                        <option value="fr">France</option>
+                        <option value="in">India</option>
+                        <option value="jp">Japan</option>
+                        <option value="br">Brazil</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <div class="error" id="countryError">Please select your country</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea id="address" name="address" rows="3" placeholder="Enter your full address"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="interests">Interests</label>
+                <input type="text" id="interests" name="interests" placeholder="e.g., Technology, Sports, Music">
+            </div>
+
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="newsletter" name="newsletter">
+                <label for="newsletter">Subscribe to newsletter</label>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="terms" name="terms" required>
+                <label for="terms">I agree to the Terms and Conditions *</label>
+                <div class="error" id="termsError">You must agree to the terms and conditions</div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                Create Account
+            </button>
+        </div>
+
+        <div class="user-data-display" id="userDataDisplay">
+            <h3>Registration Summary</h3>
+            <div id="userData"></div>
+            <button type="button" class="reset-btn" id="resetBtn">Register Another User</button>
+        </div>
+    </div>
+
+    <script>
+        class FormHandler {
+            constructor() {
+                this.form = document.getElementById('registrationForm');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.successMessage = document.getElementById('successMessage');
+                this.userDataDisplay = document.getElementById('userDataDisplay');
+                this.resetBtn = document.getElementById('resetBtn');
+                
+                this.initializeEventListeners();
+                this.userData = {};
+            }
+
+            initializeEventListeners() {
+                // Add submit event listener
+                this.submitBtn.addEventListener('click', (e) => this.handleSubmit(e));
+                
+                // Add reset event listener
+                this.resetBtn.addEventListener('click', () => this.resetForm());
+                
+                // Add real-time validation
+                const inputs = this.form.querySelectorAll('input, select, textarea');
+                inputs.forEach(input => {
+                    input.addEventListener('blur', () => this.validateField(input));
+                    input.addEventListener('input', () => this.clearError(input));
+                });
+
+                // Format phone number as user types
+                const phoneInput = document.getElementById('phone');
+                phoneInput.addEventListener('input', this.formatPhoneNumber);
+            }
+
+            handleSubmit(e) {
+                e.preventDefault();
+                
+                if (this.validateForm()) {
+                    this.collectUserData();
+                    this.simulateSubmission();
+                }
+            }
+
+            validateForm() {
+                let isValid = true;
+                
+                // Clear previous errors
+                this.clearAllErrors();
+                
+                // Required field validation
+                const requiredFields = [
+                    'firstName', 'lastName', 'email', 'country', 'terms'
+                ];
+                
+                requiredFields.forEach(fieldName => {
+                    const field = document.getElementById(fieldName);
+                    if (!this.validateField(field)) {
+                        isValid = false;
+                    }
+                });
+
+                return isValid;
+            }
+
+            validateField(field) {
+                const value = field.type === 'checkbox' ? field.checked : field.value.trim();
+                const fieldName = field.name;
+                let isValid = true;
+                let errorMessage = '';
+
+                switch (fieldName) {
+                    case 'firstName':
+                    case 'lastName':
+                        if (!value) {
+                            errorMessage = `Please enter your ${fieldName === 'firstName' ? 'first' : 'last'} name`;
+                            isValid = false;
+                        } else if (value.length < 2) {
+                            errorMessage = 'Name must be at least 2 characters long';
+                            isValid = false;
+                        }
+                        break;
+
+                    case 'email':
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (!value) {
+                            errorMessage = 'Please enter your email address';
+                            isValid = false;
+                        } else if (!emailRegex.test(value)) {
+                            errorMessage = 'Please enter a valid email address';
+                            isValid = false;
+                        }
+                        break;
+
+                    case 'phone':
+                        if (value) {
+                            const phoneRegex = /^\(\d{3}\)\s\d{3}-\d{4}$/;
+                            if (!phoneRegex.test(value)) {
+                                errorMessage = 'Please enter phone in format: (123) 456-7890';
+                                isValid = false;
+                            }
+                        }
+                        break;
+
+                    case 'country':
+                        if (!value) {
+                            errorMessage = 'Please select your country';
+                            isValid = false;
+                        }
+                        break;
+
+                    case 'terms':
+                        if (!value) {
+                            errorMessage = 'You must agree to the terms and conditions';
+                            isValid = false;
+                        }
+                        break;
+                }
+
+                if (!isValid) {
+                    this.showError(field, errorMessage);
+                } else {
+                    this.clearError(field);
+                }
+
+                return isValid;
+            }
+
+            showError(field, message) {
+                field.classList.add('input-error');
+                const errorElement = document.getElementById(field.name + 'Error');
+                if (errorElement) {
+                    errorElement.textContent = message;
+                    errorElement.style.display = 'block';
+                }
+            }
+
+            clearError(field) {
+                field.classList.remove('input-error');
+                const errorElement = document.getElementById(field.name + 'Error');
+                if (errorElement) {
+                    errorElement.style.display = 'none';
+                }
+            }
+
+            clearAllErrors() {
+                const errorElements = document.querySelectorAll('.error');
+                errorElements.forEach(error => error.style.display = 'none');
+                
+                const inputElements = document.querySelectorAll('.input-error');
+                inputElements.forEach(input => input.classList.remove('input-error'));
+            }
+
+            collectUserData() {
+                const formData = new FormData();
+                const inputs = this.form.querySelectorAll('input, select, textarea');
+                
+                this.userData = {};
+                
+                inputs.forEach(input => {
+                    let value;
+                    if (input.type === 'checkbox') {
+                        value = input.checked;
+                    } else {
+                        value = input.value.trim();
+                    }
+                    
+                    if (value !== '' && value !== false) {
+                        this.userData[input.name] = value;
+                        formData.append(input.name, value);
+                    }
+                });
+
+                console.log('Collected user data:', this.userData);
+                return formData;
+            }
+
+            simulateSubmission() {
+                // Show loading state
+                this.submitBtn.innerHTML = '<span class="spinner"></span>Processing...';
+                this.form.classList.add('loading');
+
+                // Simulate API call delay
+                setTimeout(() => {
+                    this.showSuccess();
+                    this.displayUserData();
+                }, 2000);
+            }
+
+            showSuccess() {
+                this.successMessage.style.display = 'block';
+                this.form.style.display = 'none';
+                this.userDataDisplay.style.display = 'block';
+                
+                // Scroll to success message
+                this.successMessage.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            displayUserData() {
+                const userDataContainer = document.getElementById('userData');
+                userDataContainer.innerHTML = '';
+
+                const fieldLabels = {
+                    firstName: 'First Name',
+                    lastName: 'Last Name',
+                    email: 'Email',
+                    phone: 'Phone',
+                    birthDate: 'Date of Birth',
+                    gender: 'Gender',
+                    country: 'Country',
+                    address: 'Address',
+                    interests: 'Interests',
+                    newsletter: 'Newsletter Subscription',
+                    terms: 'Terms Accepted'
+                };
+
+                for (const [key, value] of Object.entries(this.userData)) {
+                    const dataItem = document.createElement('div');
+                    dataItem.className = 'data-item';
+                    
+                    let displayValue = value;
+                    if (typeof value === 'boolean') {
+                        displayValue = value ? 'Yes' : 'No';
+                    }
+                    
+                    // Format country display
+                    if (key === 'country') {
+                        const countryNames = {
+                            'us': 'United States',
+                            'ca': 'Canada',
+                            'uk': 'United Kingdom',
+                            'au': 'Australia',
+                            'de': 'Germany',
+                            'fr': 'France',
+                            'in': 'India',
+                            'jp': 'Japan',
+                            'br': 'Brazil'
+                        };
+                        displayValue = countryNames[value] || value;
+                    }
+                    
+                    dataItem.innerHTML = `
+                        <span class="data-label">${fieldLabels[key] || key}:</span>
+                        <span class="data-value">${displayValue}</span>
+                    `;
+                    
+                    userDataContainer.appendChild(dataItem);
+                }
+            }
+
+            resetForm() {
+                // Reset form
+                const inputs = this.form.querySelectorAll('input, select, textarea');
+                inputs.forEach(input => {
+                    if (input.type === 'checkbox') {
+                        input.checked = false;
+                    } else {
+                        input.value = '';
+                    }
+                });
+
+                // Clear errors
+                this.clearAllErrors();
+                
+                // Reset UI state
+                this.successMessage.style.display = 'none';
+                this.userDataDisplay.style.display = 'none';
+                this.form.style.display = 'block';
+                this.form.classList.remove('loading');
+                this.submitBtn.innerHTML = 'Create Account';
+                
+                // Clear stored data
+                this.userData = {};
+                
+                // Focus on first input
+                document.getElementById('firstName').focus();
+            }
+
+            formatPhoneNumber(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length >= 6) {
+                    value = `(${value.slice(0,3)}) ${value.slice(3,6)}-${value.slice(6,10)}`;
+                } else if (value.length >= 3) {
+                    value = `(${value.slice(0,3)}) ${value.slice(3)}`;
+                }
+                e.target.value = value;
+            }
+        }
+
+        // Initialize the form handler when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new FormHandler();
+        });
+
+        // Additional utility functions for data manipulation
+        function exportUserData(format = 'json') {
+            const formHandler = new FormHandler();
+            if (Object.keys(formHandler.userData).length === 0) {
+                alert('No user data to export. Please submit the form first.');
+                return;
+            }
+
+            let exportData;
+            let filename;
+            let mimeType;
+
+            switch (format) {
+                case 'json':
+                    exportData = JSON.stringify(formHandler.userData, null, 2);
+                    filename = 'user_data.json';
+                    mimeType = 'application/json';
+                    break;
+                case 'csv':
+                    const headers = Object.keys(formHandler.userData).join(',');
+                    const values = Object.values(formHandler.userData).join(',');
+                    exportData = `${headers}\n${values}`;
+                    filename = 'user_data.csv';
+                    mimeType = 'text/csv';
+                    break;
+            }
+
+            const blob = new Blob([exportData], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Local storage functionality (Note: Not used in Claude.ai environment)
+        function saveToStorage(data) {
+            console.log('Data would be saved to local storage:', data);
+            // localStorage.setItem('userData', JSON.stringify(data));
+        }
+
+        function loadFromStorage() {
+            console.log('Data would be loaded from local storage');
+            // return JSON.parse(localStorage.getItem('userData') || '{}');
+        }
+    </script>
+</body>
+</html>
